@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eastway Baths - June 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --onyx:         #151516;
+  --white:        #FFFFFF;
+  --slate:        #C8C4D1;
+  --slate-dark:   #8a8594;
+  --slate-med:    #b0aabb;
+  --cell-border:  #DDDAE5;
+  --row-shade:    #F5F4F8;
+  --text-main:    #151516;
+  --text-dim:     #6b6575;
+  --ev-music:     #151516;
+  --ev-club:      #3d3a48;
+  --ev-workshop:  #6b6575;
+  --ev-community: #9E99AA;
+  --ev-football:  #1e5c1e;
+  --bg-music:     #ECEAF1;
+  --bg-club:      #E8E6EF;
+  --bg-workshop:  #F2F1F6;
+  --bg-community: #F7F6FA;
+  --bg-football:  #EAF3EA;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  background: #dcdae5;
+  font-family: 'Public Sans', sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.page {
+  width: 1684px;
+  height: 1190px;
+  background: var(--white);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 20px auto;
+  box-shadow: 0 4px 48px rgba(0,0,0,0.2);
+}
+.header {
+  background: var(--onyx); color: var(--white);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 76px; flex-shrink: 0;
+}
+.h-left { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; align-self: center; }
+.h-at   { display: none; }
+.h-right{ display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+.h-venue { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; margin-right: -0.02em; }
+.h-tagline { font-family: 'Public Sans', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); line-height: 1; margin-right: -0.12em; }
+
+/* === SUBHEADER === tiny strip - 10px is the max before it overwhelms */
+.subheader {
+  background: var(--onyx); border-top: 1px solid rgba(200,196,209,0.15);
+  padding: 3px 32px 6px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+.sub-l, .sub-r { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate-med); }
+
+/* === LEGEND ===
+   Single-line row - 9.5px keeps it secondary to event text, readable at A1 */
+.legend-bar {
+  display: flex; align-items: center; gap: 20px; padding: 5px 32px;
+  background: var(--white); border-bottom: 1.5px solid var(--cell-border); flex-shrink: 0;
+}
+.leg { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-dim); }
+.leg-mark { width: 18px; height: 12px; border-left: 4px solid; flex-shrink: 0; }
+.leg-mark.music     { border-color: var(--ev-music);    background: var(--bg-music); }
+.leg-mark.club      { border-color: var(--ev-club);     background: var(--bg-club); }
+.leg-mark.workshop  { border-color: var(--ev-workshop); background: var(--bg-workshop); }
+.leg-mark.community { border-color: var(--ev-community);background: var(--bg-community); }
+.leg-mark.football  { border-color: var(--ev-football); background: var(--bg-football); }
+
+.body { display: flex; flex: 1; min-height: 0; }
+.cal { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* === DAY HEADERS ===
+   Band is fixed by padding. 13px is the limit before letters start clipping. */
+.day-headers { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--onyx); flex-shrink: 0; }
+.dh { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white); text-align: center; padding: 9px 4px; border-right: 1px solid rgba(255,255,255,0.08); }
+.dh:last-child { border-right: none; }
+
+.weeks { flex: 1; display: flex; flex-direction: column; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); flex: 1; border-bottom: 1.5px solid var(--cell-border); }
+.week:last-child { border-bottom: none; }
+.cell { border-right: 1.5px solid var(--cell-border); padding: 5px 6px 4px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; background: var(--white); }
+.cell:last-child { border-right: none; }
+.cell.grey { background: #FAFAF9; }
+
+/* === DATE NUMBER ===
+   Pushed to 17px - strong anchor, clearly dominant over event text. */
+.dnum { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; line-height: 1; color: var(--text-main); margin-bottom: 2px; flex-shrink: 0; }
+.cell.grey .dnum { color: #D0CDD9; }
+
+/* === EVENT PILLS ===
+   Maths-verified maximum for 4-event cells (Sun 21 is the binding constraint):
+   4 pills × (6px padding + 3 lines × avg 8.7px × 1.3 lh) + 3 gaps × 3px = 168px < 170px budget.
+   ev-name:  9.5px - primary, bold, clearly readable
+   ev-time:  8.5px - secondary, dimmed, still legible
+   ev-detail: 8px  - tertiary, italic, supporting info
+   Hierarchy ratio 9.5:8.5:8 = clean descending scale, follows typographic convention. */
+.ev {
+  font-size: 9.5px; line-height: 1.3; padding: 3px 5px 3px 7px;
+  border-left: 4px solid var(--ev-community); background: var(--bg-community);
+  color: var(--text-main); flex-shrink: 0;
+}
+.ev.music     { border-color: var(--ev-music);    background: var(--bg-music); }
+.ev.club      { border-color: var(--ev-club);     background: var(--bg-club); }
+.ev.workshop  { border-color: var(--ev-workshop); background: var(--bg-workshop); }
+.ev.community { border-color: var(--ev-community);background: var(--bg-community); }
+.ev.football  { border-color: var(--ev-football); background: var(--bg-football); }
+.ev-time   { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--text-dim); margin-bottom: 1px; }
+.ev-name   { display: block; font-weight: 700; font-size: 9.5px; color: var(--text-main); }
+.ev-detail { display: block; font-size: 8px; color: var(--text-dim); font-weight: 400; font-style: italic; margin-top: 1px; }
+.ev.football .ev-name { color: #1a4f1a; }
+.ev.football .ev-time { color: #2d6b2d; }
+
+/* === TAKEOVER TAG ===
+   Small chip - 8px is max before it starts competing with event names */
+.takeover-tag {
+  display: inline-block; font-size: 8px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--white); background: var(--ev-club); padding: 2px 6px; flex-shrink: 0;
+}
+
+/* === BOTTOM PROMO ROW ===
+   Hire spans 2 cols, garden 1 col. Both use justify-content:center for vertical alignment.
+   Text increased: hire title 15px, body 11px, email 12px bold. Garden title 13px, body 10.5px.
+   Consistent padding (16px) on both blocks keeps them visually aligned. */
+.promo-row-cell { border-right: 1.5px solid var(--cell-border); display: flex; flex-direction: column; overflow: hidden; }
+.promo-row-cell:last-child { border-right: none; }
+.hire-block {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 14px 18px; background: var(--onyx);
+}
+.hire-rooms { display: flex; gap: 7px; margin-bottom: 8px; flex-wrap: wrap; }
+.hire-room-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--onyx); background: var(--slate); padding: 3px 8px; }
+.hire-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.16em; color: var(--slate); margin-bottom: 8px; }
+.hire-body { font-size: 11px; line-height: 1.65; color: rgba(200,196,209,0.75); }
+.hire-body strong { color: var(--slate); font-weight: 700; display: block; margin-top: 6px; font-size: 12px; letter-spacing: 0.02em; }
+.garden-block {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 14px 16px; background: #F0EEF5;
+}
+.garden-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-main); margin-bottom: 7px; }
+.garden-body { font-size: 10.5px; line-height: 1.6; color: var(--text-dim); }
+
+/* === SIDE PANEL ===
+   QR box enlarged to 112px - maximum that fits cleanly in the widened 136px side panel. */
+.side { width: 136px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 0 16px; background: var(--white); border-left: 1.5px solid var(--cell-border); }
+.month-wrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+.month-text { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 106px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; color: var(--text-main); white-space: nowrap; transform: rotate(90deg); display: block; line-height: 1; }
+.year-wrap { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; margin-bottom: 12px; }
+.year-text { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 300; letter-spacing: 0.45em; color: var(--slate-dark); }
+.qr-block { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qr-box {
+  width: 116px; height: 116px;
+  border: 2px solid var(--cell-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--text-dim); text-align: center; line-height: 1.8;
+  background: var(--row-shade);
+}
+.qr-label { font-size: 8.5px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; line-height: 1.6; }
+
+/* === FOOTER ===
+   Single line of text - 11.5px body, 13px URL is the max before wrapping risk. */
+.footer { background: var(--onyx); color: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 8px 32px; flex-shrink: 0; }
+.f-group { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--slate-med); letter-spacing: 0.07em; }
+.f-star { color: var(--slate); font-size: 13px; }
+.f-url { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--slate); }
+.f-handle { font-size: 12px; font-weight: 500; color: var(--slate); letter-spacing: 0.06em; }
+@media print {
+  html, body { background: var(--white); }
+  .page { width: 100vw; height: 100vh; margin: 0; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="h-left">What's On</div>
+    <div class="h-at">at</div>
+    <div class="h-right">
+      <span class="h-venue">Eastway Baths</span>
+      <span class="h-tagline">Events, music, workshops, private hire and community programming</span>
+    </div>
+  </div>
+  <div class="subheader">
+    <span class="sub-l">80 Eastway, London E9 5JH · Hackney Wick</span>
+    <span class="sub-r">events@eastwaybaths.co.uk · eastwaybaths.co.uk</span>
+  </div>
+
+  <div class="legend-bar">
+    <div class="leg"><div class="leg-mark music"></div>Live music / performance</div>
+    <div class="leg"><div class="leg-mark club"></div>Club / late night</div>
+    <div class="leg"><div class="leg-mark workshop"></div>Workshop / talk / screening</div>
+    <div class="leg"><div class="leg-mark community"></div>Community / regular session</div>
+    <div class="leg"><div class="leg-mark football"></div>World Cup screening (cafe)</div>
+  </div>
+
+  <div class="body">
+    <div class="cal">
+      <div class="day-headers">
+        <div class="dh">Mon</div>
+        <div class="dh">Tues</div>
+        <div class="dh">Wed</div>
+        <div class="dh">Thur</div>
+        <div class="dh">Fri</div>
+        <div class="dh">Sat</div>
+        <div class="dh">Sun</div>
+      </div>
+
+      <div class="weeks">
+
+        <!-- WEEK 1: 1-7 June -->
+        <div class="week">
+          <div class="cell">
+            <div class="dnum">1</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 9.30PM · Hall</span>
+              <span class="ev-name">Full Moon Ecstatic Dance</span>
+              <span class="ev-detail">Ecstatic Dance Culture · Danielle Jacques (DJ ARTWORKS)</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">2</div>
+            <div class="ev workshop">
+              <span class="ev-time">7PM to 9PM · Hall</span>
+              <span class="ev-name">London Life Drawing</span>
+              <span class="ev-detail">by Adrian Dutton</span>
+            </div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 8.30PM · Sunroom</span>
+              <span class="ev-name">Folk Choir</span>
+              <span class="ev-detail">with Dominie Hooper</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">3</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 10.30PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK</span>
+              <span class="ev-detail">The Evening Sessions · DJ TBC</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">4</div>
+            <div class="ev workshop">
+              <span class="ev-time">6.30PM to 8PM · Sunroom</span>
+              <span class="ev-name">Sapphic Yoga</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">5</div>
+            <div class="ev club">
+              <span class="ev-time">7PM to 12AM · Hall</span>
+              <span class="ev-name">Private Party</span>
+              <span class="ev-detail">Bashful Pangolins</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">6</div>
+            <div class="ev club">
+              <span class="ev-time">5PM to 12AM · Hall</span>
+              <span class="ev-name">Giant Steps Day Party</span>
+              <span class="ev-detail">DJ: Jayson Wynters</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">11AM to 6PM · Sunroom</span>
+              <span class="ev-name">Healing Workshop</span>
+              <span class="ev-detail">Details tbc</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">7</div>
+            <div class="ev community">
+              <span class="ev-time">10AM to 1PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK - Sun-Day</span>
+              <span class="ev-detail">DJ: Pixi Pete</span>
+            </div>
+            <div class="ev music">
+              <span class="ev-time">7PM to 11PM · Hall</span>
+              <span class="ev-name">Merry Folk Collective Ceilidh</span>
+              <span class="ev-detail">E+M's Crackin' Ceilidh - live folk band, caller, all welcome. No experience needed</span>
+            </div>
+            <div class="ev community">
+              <span class="ev-time">3PM to 7PM · Cafe</span>
+              <span class="ev-name">Sweet Sundays</span>
+              <span class="ev-detail">Free monthly open mic and jam - spoken word, music, all welcome. Every first Sunday</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 2: 8-14 June -->
+        <div class="week">
+          <div class="cell">
+            <div class="dnum">8</div>
+          </div>
+          <div class="cell">
+            <div class="dnum">9</div>
+            <div class="ev workshop">
+              <span class="ev-time">7PM to 9PM · Hall</span>
+              <span class="ev-name">London Life Drawing</span>
+              <span class="ev-detail">by Adrian Dutton</span>
+            </div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 8.30PM · Sunroom</span>
+              <span class="ev-name">Folk Choir</span>
+              <span class="ev-detail">with Dominie Hooper</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">10</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 10.30PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK</span>
+              <span class="ev-detail">The Evening Sessions · Sekrit feat. Wilderthorn</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">11</div>
+          </div>
+          <div class="cell">
+            <div class="dnum">12</div>
+            <div class="ev music">
+              <span class="ev-time">7PM to 11PM · Hall</span>
+              <span class="ev-name">MicroActs - Artist Film Night</span>
+              <span class="ev-detail">Free short film screening series. New international works, Q&A with filmmakers</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">10AM to 11AM · Cafe</span>
+              <span class="ev-name">Jess Nada Acupuncture</span>
+              <span class="ev-detail">CSB trial session</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">13</div>
+            <div class="ev community">
+              <span class="ev-time">11AM to 3PM · Hall</span>
+              <span class="ev-name">Warmer People</span>
+              <span class="ev-detail">Yoga, movement and sound - not a club night, something in between</span>
+            </div>
+            <div class="ev club">
+              <span class="ev-time">3PM to 10.30PM · Hall</span>
+              <span class="ev-name">Warmer People Party</span>
+              <span class="ev-detail">All-day gathering, music and community until midnight</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">14</div>
+            <div class="ev community">
+              <span class="ev-time">10AM to 1PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK - Sun-Day</span>
+              <span class="ev-detail">Osara · live music and sound journey</span>
+            </div>
+            <div class="ev club">
+              <span class="ev-time">4PM to 10.30PM · Hall</span>
+              <span class="ev-name">Giant Steps</span>
+              <span class="ev-detail">DJ: MarshmeLLo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 3: 15-21 June -->
+        <div class="week">
+          <div class="cell">
+            <div class="dnum">15</div>
+            <div class="ev workshop">
+              <span class="ev-time">10AM to 6PM · Hall</span>
+              <span class="ev-name">Umbilica R&amp;D</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">16</div>
+            <div class="ev workshop">
+              <span class="ev-time">7PM to 9PM · Hall</span>
+              <span class="ev-name">London Life Drawing</span>
+              <span class="ev-detail">by Adrian Dutton</span>
+            </div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 8.30PM · Sunroom</span>
+              <span class="ev-name">Folk Choir</span>
+              <span class="ev-detail">with Dominie Hooper</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">17</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 10.30PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK</span>
+              <span class="ev-detail">The Evening Sessions · RaChi</span>
+            </div>
+            <div class="ev football">
+              <span class="ev-time">9PM kick-off · Cafe screening</span>
+              <span class="ev-name">England vs Croatia</span>
+              <span class="ev-detail">FIFA World Cup 2026 · Group L</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">18</div>
+          </div>
+          <div class="cell">
+            <div class="dnum">19</div>
+            <div class="ev club">
+              <span class="ev-time">7PM to 12AM · Hall</span>
+              <span class="ev-name">Second Daughter - She Was Never One Body</span>
+              <span class="ev-detail">Short films, exhibition and DJs</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">20</div>
+            <div class="ev club">
+              <span class="ev-time">9PM to 4AM · Hall</span>
+              <span class="ev-name">Beauty and the Beat</span>
+              <span class="ev-detail">Belle Bête, Cedric Woo, Jeremy Gilbert · no advance tickets</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">1.30PM to 4.30PM · Sunroom</span>
+              <span class="ev-name">Sauna Hat Making Workshop</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">12PM to 4PM · Cafe</span>
+              <span class="ev-name">Wax Carving Jewellery Workshop</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">21</div>
+            <div class="ev community">
+              <span class="ev-time">10AM to 1PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK - Sun-Day</span>
+              <span class="ev-detail">Polarny · Summer Solstice</span>
+            </div>
+            <div class="ev club">
+              <span class="ev-time">4PM to 10.30PM · Hall</span>
+              <span class="ev-name">FRQNCY LDN</span>
+              <span class="ev-detail">Summer Solstice - two live sound meditations and guest DJs. In aid of War Child</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">4.30PM to 6PM · Sunroom</span>
+              <span class="ev-name">Limminal - Embodied Ceremony</span>
+            </div>
+            <div class="ev workshop">
+              <span class="ev-time">12PM to 4PM · Cafe</span>
+              <span class="ev-name">Wax Carving Jewellery Workshop</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 4: 22-28 June -->
+        <div class="week">
+          <div class="cell">
+            <div class="dnum">22</div>
+          </div>
+          <div class="cell">
+            <div class="dnum">23</div>
+            <div class="ev workshop">
+              <span class="ev-time">7PM to 9PM · Hall</span>
+              <span class="ev-name">London Life Drawing</span>
+              <span class="ev-detail">by Adrian Dutton</span>
+            </div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 8.30PM · Sunroom</span>
+              <span class="ev-name">Folk Choir</span>
+              <span class="ev-detail">with Dominie Hooper</span>
+            </div>
+            <div class="ev music">
+              <span class="ev-time">7PM to 11PM · Hall</span>
+              <span class="ev-name">London Dying Wage</span>
+              <span class="ev-detail">Cast and crew screening</span>
+            </div>
+            <div class="ev football">
+              <span class="ev-time">9PM kick-off · Cafe screening</span>
+              <span class="ev-name">England vs Ghana</span>
+              <span class="ev-detail">FIFA World Cup 2026 · Group L</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">24</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 10.30PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK</span>
+              <span class="ev-detail">The Evening Sessions · Taoro</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">25</div>
+          </div>
+          <div class="cell">
+            <div class="dnum">26</div>
+            <div class="ev club">
+              <span class="ev-time">7PM to 11.30PM · Hall</span>
+              <span class="ev-name">Vital - Sober Rave</span>
+              <span class="ev-detail">House music, breathwork session and sauna access. Fully alcohol-free night</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">27</div>
+            <div class="takeover-tag">Venue Takeover</div>
+            <div class="ev club">
+              <span class="ev-time">1PM to 12AM · Hall / Garden</span>
+              <span class="ev-name">Multi Multi Fest</span>
+              <span class="ev-detail">Curated by Secretsundaze · DAR DISKU, babyschön, Manuka Honey, Nosedrip, NVST, Adi b2b Unai Trotti + more</span>
+            </div>
+            <div class="ev football">
+              <span class="ev-time">10PM kick-off · Cafe screening</span>
+              <span class="ev-name">Panama vs England</span>
+              <span class="ev-detail">FIFA World Cup 2026 · Group L</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">28</div>
+            <div class="ev community">
+              <span class="ev-time">10AM to 1PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK - Sun-Day</span>
+              <span class="ev-detail">Wzrdry</span>
+            </div>
+            <div class="ev club">
+              <span class="ev-time">4PM to 10.30PM · Hall</span>
+              <span class="ev-name">Giant Steps</span>
+              <span class="ev-detail">DJ: John Gómez</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 5: 29-30 Jun + Jul overflow + promos -->
+        <div class="week">
+          <div class="cell">
+            <div class="dnum">29</div>
+            <div class="ev community">
+              <span class="ev-time">7PM to 9.30PM · Hall</span>
+              <span class="ev-name">Full Moon Ecstatic Dance</span>
+              <span class="ev-detail">Ecstatic Dance Culture · Danielle Jacques (DJ ARTWORKS)</span>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="dnum">30</div>
+            <div class="ev workshop">
+              <span class="ev-time">7PM to 9PM · Hall</span>
+              <span class="ev-name">London Life Drawing</span>
+              <span class="ev-detail">by Adrian Dutton</span>
+            </div>
+          </div>
+          <!-- Wed 1 Jul -->
+          <div class="cell grey">
+            <div class="dnum" style="color:#9E99AA;font-size:12px">1 Jul</div>
+            <div class="ev community" style="opacity:0.75">
+              <span class="ev-time">7PM to 10.30PM · Hall</span>
+              <span class="ev-name">Ecstatic Dance UK</span>
+              <span class="ev-detail">The Evening Sessions · Yozéf Dragon</span>
+            </div>
+          </div>
+          <!-- Thu 2 Jul -->
+          <div class="cell grey">
+            <div class="dnum" style="color:#9E99AA;font-size:12px">2 Jul</div>
+            <div class="ev music" style="opacity:0.75">
+              <span class="ev-time">7PM to 11PM · Hall</span>
+              <span class="ev-name">Al Wootton, Ben Vince, Pytko</span>
+              <span class="ev-detail">Deep deconstructed dub, experimental electronics and live saxophone. Presented by Scenecollapser</span>
+            </div>
+          </div>
+
+          <!-- HIRE: 2 cols -->
+          <div class="promo-row-cell" style="grid-column: span 2;">
+            <div class="hire-block">
+              <div class="hire-rooms">
+                <span class="hire-room-tag">The Hall</span>
+                <span class="hire-room-tag">The Sunroom</span>
+                <span class="hire-room-tag">The Cafe</span>
+              </div>
+              <div class="hire-title">Hire the space</div>
+              <div class="hire-body">
+                Workshops, launches, live music, club nights,<br>
+                screenings, private parties and corporate events.<br>
+                Hall from £100/hr · Sunroom from £50/hr
+                <strong>events@eastwaybaths.co.uk</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- GARDEN: 1 col -->
+          <div class="promo-row-cell">
+            <div class="garden-block" style="flex:1;">
+              <div class="garden-title">The Garden</div>
+              <div class="garden-body">Open all day. Sunny, relaxed and still one of the best-kept secrets in Hackney Wick. Come and check it out before everyone finds out.</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="month-wrap"><span class="month-text">June</span></div>
+      <div class="year-wrap"><span class="year-text">2026</span></div>
+      <div class="qr-block">
+        <div class="qr-box">QR<br>CODE<br>HERE</div>
+        <div class="qr-label">Scan for<br>tickets &amp; info</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="f-group">
+      <span class="f-star">★</span>
+      <span>More information and tickets at</span>
+      <span class="f-url">eastwaybaths.co.uk</span>
+      <span class="f-star">★</span>
+    </div>
+    <div class="f-handle">@eastwaybaths</div>
+    <div class="f-group">
+      <span class="f-star">★</span>
+      <span>80 Eastway · London E9 5JH · Hackney Wick Overground</span>
+      <span class="f-star">★</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
